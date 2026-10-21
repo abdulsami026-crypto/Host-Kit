@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Host Kit Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4f2ee;
+        --surface: #ffffff;
+        --surface-2: #eceae4;
+        --ink: #1d1a16;
+        --ink-2: #5c564d;
+        --line: #ddd8cf;
+        --accent: #c14e24;
+        --accent-ink: #ffffff;
+        --accent-soft: #fbe9df;
+        --good: #2e7d4f;
+        --shadow: 0 10px 30px rgba(29, 26, 22, 0.10);
+        --shadow-lg: 0 24px 60px rgba(20, 16, 10, 0.28);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171512;
+          --surface: #221f1b;
+          --surface-2: #2b2721;
+          --ink: #f2ede6;
+          --ink-2: #b3aa9d;
+          --line: #3a352e;
+          --accent: #e0683a;
+          --accent-ink: #ffffff;
+          --accent-soft: #3a271e;
+          --good: #5cb583;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+          --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px 72px; }
+      h1, h2, .serif { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+
+      .btn {
+        border: 0; border-radius: 10px; padding: 12px 20px; font: inherit;
+        font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .btn-primary { background: var(--accent); color: var(--accent-ink); }
+      .btn-ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+      .btn-dark { background: var(--ink); color: var(--bg); }
+      .btn-sm { padding: 8px 14px; font-size: 13.5px; border-radius: 8px; }
+      .btn:active { transform: translateY(1px); }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 40;
+        background: var(--bg); border-bottom: 1px solid var(--line);
+      }
+      .topbar-in {
+        max-width: 1180px; margin: 0 auto; padding: 10px 20px;
+        display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      }
+      .topbar nav { display: flex; gap: 22px; }
+      .topbar nav a {
+        color: var(--ink-2); text-decoration: none; font-size: 14.5px; font-weight: 600;
+      }
+      .topbar nav a:hover { color: var(--accent); }
+      @media (max-width: 640px) { .topbar nav { display: none; } .topbar-in { justify-content: flex-end; } }
+      .topbar .tag { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+      @media (max-width: 640px) { .topbar .tag { margin-right: auto; } }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        display: grid; grid-template-columns: 1.05fr 1fr; gap: 44px;
+        align-items: center; padding: 52px 0 10px;
+      }
+      @media (max-width: 920px) { .hero { grid-template-columns: 1fr; gap: 30px; padding-top: 36px; } }
+      .hero h1 { font-size: clamp(38px, 5.6vw, 60px); line-height: 1.06; margin: 0 0 16px; }
+      .hero h1 em { font-style: normal; color: var(--accent); }
+      .hero p.lede { font-size: 18.5px; color: var(--ink-2); margin: 0 0 24px; max-width: 540px; }
+      .hero-ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+      .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
+        padding: 6px 14px; font-size: 13.5px; font-weight: 600; color: var(--ink-2);
+      }
+      .chip b { color: var(--ink); }
+
+      .collage { position: relative; padding-bottom: 64px; }
+      .collage .thumb-a { width: 76%; }
+      .collage .thumb-b {
+        position: absolute; right: 0; bottom: 46px; width: 64%;
+        transform: rotate(2.5deg);
+      }
+      .collage .thumb-b .thumb { box-shadow: var(--shadow-lg); border-radius: 8px; }
+      .collage-cap {
+        position: absolute; left: 0; bottom: 6px;
+        background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700;
+        padding: 8px 14px; border-radius: 999px; box-shadow: var(--shadow);
+      }
+      @media (max-width: 520px) { .collage { padding-bottom: 96px; } .collage .thumb-a { width: 84%; } .collage .thumb-b { width: 72%; bottom: 54px; } }
+
+      /* ---------- Scaled live thumbnails ---------- */
+      .thumb {
+        position: relative; overflow: hidden; background: var(--surface-2);
+        border: 1px solid var(--line); border-radius: 10px;
+      }
+      .thumb-inner {
+        position: absolute; left: 0; top: 0; width: 480px;
+        transform-origin: top left; padding: 18px 0;
+        display: flex; justify-content: center;
+      }
+      .thumb-inner .piece { flex: none; }
+
+      /* ---------- Sections ---------- */
+      section.block { margin-top: 68px; }
+      section.block > h2 { font-size: clamp(27px, 3.8vw, 38px); margin: 0 0 8px; }
+      section.block > p.lede { color: var(--ink-2); max-width: 660px; margin: 0 0 26px; font-size: 17px; }
+
+      .show-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+      .show-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px; display: flex; flex-direction: column; gap: 12px;
+      }
+      .show-card .thumb { border: 0; }
+      .show-card h3 { margin: 0; font-size: 17px; display: flex; align-items: baseline; gap: 9px; }
+      .show-card h3 .num { font-family: "DM Serif Display", serif; font-size: 21px; color: var(--accent); font-weight: 400; }
+      .show-card p { margin: 0; font-size: 14.5px; color: var(--ink-2); flex: 1; }
+      .show-card .card-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .show-card .fmt { font-size: 12.5px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.04em; text-transform: uppercase; }
+
+      .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+      .step { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .step .s-num {
+        font-family: "DM Serif Display", serif; font-size: 34px; color: var(--accent);
+        display: block; margin-bottom: 8px; line-height: 1;
+      }
+      .step h3 { margin: 0 0 6px; font-size: 17px; }
+      .step p { margin: 0; font-size: 14.5px; color: var(--ink-2); }
+
+      .vs {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 900px;
+      }
+      @media (max-width: 640px) { .vs { grid-template-columns: 1fr; } }
+      .vs-card { border-radius: var(--radius); padding: 22px; border: 1px solid var(--line); background: var(--surface); }
+      .vs-card.good { border-color: var(--accent); box-shadow: var(--shadow); }
+      .vs-card h3 { margin: 0 0 12px; font-size: 16.5px; }
+      .vs-card ul { margin: 0; padding: 0; list-style: none; }
+      .vs-card li { padding: 6px 0 6px 24px; position: relative; font-size: 14.5px; }
+      .vs-card li::before { position: absolute; left: 2px; font-weight: 800; }
+      .vs-card.bad li::before { content: "✕"; color: var(--accent); }
+      .vs-card.good li::before { content: "✓"; color: var(--good); }
+
+      .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 860px; }
+      @media (max-width: 640px) { .price-grid { grid-template-columns: 1fr; } }
+      .price-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+      .price-card.featured { border-color: var(--accent); box-shadow: var(--shadow); }
+      .price-card h3 { margin: 0 0 2px; font-size: 18px; }
+      .price-card .amount { font-family: "DM Serif Display", serif; font-size: 40px; margin: 6px 0 2px; }
+      .price-card .per { color: var(--ink-2); font-size: 14px; margin: 0 0 14px; }
+      .price-card ul { margin: 0 0 20px; padding: 0; list-style: none; }
+      .price-card li { padding: 5px 0 5px 24px; position: relative; font-size: 14.5px; }
+      .price-card li::before { content: "✓"; position: absolute; left: 2px; color: var(--good); font-weight: 800; }
+      .price-card li.off { color: var(--ink-2); }
+      .price-card li.off::before { content: "—"; color: var(--ink-2); }
+
+      .qa { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+      .qa button.q {
+        width: 100%; text-align: left; background: none; border: 0; font: inherit;
+        font-weight: 700; font-size: 16px; color: var(--ink); padding: 17px 20px; cursor: pointer;
+        display: flex; justify-content: space-between; gap: 14px; align-items: center;
+      }
+      .qa .a { max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+      .qa .a p { margin: 0; padding: 0 20px 18px; color: var(--ink-2); font-size: 15px; max-width: 720px; }
+      .qa.open .a { max-height: 300px; }
+      .qa .chev { color: var(--accent); font-size: 20px; line-height: 1; transition: transform 0.2s ease; }
+      .qa.open .chev { transform: rotate(45deg); }
+
+      .final-cta {
+        margin-top: 68px; background: var(--ink); color: var(--bg); border-radius: 18px;
+        padding: 38px 30px; text-align: center;
+      }
+      .final-cta h2 { font-size: clamp(26px, 3.6vw, 36px); margin: 0 0 10px; }
+      .final-cta p { margin: 0 auto 22px; max-width: 520px; opacity: 0.82; font-size: 16.5px; }
+
+      footer { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 20px; color: var(--ink-2); font-size: 13.5px; }
+
+      /* ---------- Tool layout ---------- */
+      .tool-head { padding: 36px 0 24px; max-width: 740px; }
+      .tool-head h1 { font-size: clamp(32px, 4.8vw, 48px); line-height: 1.1; margin: 0 0 10px; }
+      .tool-head h1 em { font-style: normal; color: var(--accent); }
+      .tool-head p { color: var(--ink-2); font-size: 17.5px; margin: 0; }
+      .tool-grid { display: grid; grid-template-columns: 390px 1fr; gap: 24px; align-items: start; }
+      @media (max-width: 920px) { .tool-grid { grid-template-columns: 1fr; } }
+      @media (min-width: 921px) { .preview-panel { position: sticky; top: 64px; } }
+
+      .panel {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+      }
+      .form-panel { padding: 22px; }
+      .form-panel h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 22px; margin: 0 0 4px; }
+      .form-panel .sub { color: var(--ink-2); font-size: 14px; margin: 0 0 18px; }
+
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+      .preset-btn {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 13.5px;
+        font-weight: 600; cursor: pointer;
+      }
+      .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+      fieldset { border: 0; padding: 0; margin: 0 0 20px; }
+      legend {
+        font-size: 12px; font-weight: 800; letter-spacing: 0.09em;
+        text-transform: uppercase; color: var(--accent); padding: 0; margin-bottom: 10px;
+      }
+      .field { margin-bottom: 11px; }
+      .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+      .field input, .field textarea {
+        width: 100%; font: inherit; font-size: 15px; color: var(--ink);
+        background: var(--bg); border: 1px solid var(--line); border-radius: 9px;
+        padding: 9px 11px;
+      }
+      .field textarea { resize: vertical; min-height: 74px; }
+      .field input:focus, .field textarea:focus {
+        outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent;
+      }
+      .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .hint { font-size: 12.5px; color: var(--ink-2); margin-top: 3px; }
+
+      .preview-panel { padding: 22px; }
+      .preview-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+      .preview-head h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 22px; margin: 0; }
+      .live-dot { font-size: 12.5px; font-weight: 700; color: var(--good); letter-spacing: 0.04em; }
+
+      .tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 6px; }
+      .tab {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 7px 14px; font: inherit; font-size: 13.5px;
+        font-weight: 600; cursor: pointer;
+      }
+      .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      .themes { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+      .themes .tlabel { font-size: 13px; font-weight: 700; color: var(--ink-2); margin-right: 2px; }
+      .theme-btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 6px 12px 6px 7px; font: inherit; font-size: 13px;
+        font-weight: 600; cursor: pointer;
+      }
+      .theme-btn .sw { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.15); flex: none; }
+      .theme-btn[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+      .pro-tag {
+        font-size: 10px; font-weight: 800; letter-spacing: 0.06em;
+        background: var(--accent); color: var(--accent-ink); border-radius: 4px; padding: 2px 5px;
+      }
+      .pro-note { display: none; font-size: 13px; color: var(--accent); font-weight: 600; margin: 8px 0 0; }
+      .pro-note.show { display: block; }
+
+      /* ---------- Premium unlock ---------- */
+      .premium-panel { margin-top: 24px; padding: 24px; }
+      .premium-head { display: flex; align-items: center; gap: 10px; }
+      .premium-head h3 { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 22px; margin: 0; }
+      .premium-panel .premium-sub { color: var(--ink-2); font-size: 14.5px; margin: 8px 0 0; max-width: 660px; }
+      .key-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+      .key-row input {
+        flex: 1 1 260px; font: inherit; font-size: 16px; font-weight: 600;
+        letter-spacing: 0.07em; text-transform: uppercase;
+        color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+        border-radius: 9px; padding: 11px 13px;
+      }
+      .key-row input:focus { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+      .key-error { display: none; color: var(--accent); font-size: 14px; font-weight: 600; margin: 10px 0 0; }
+      .key-error.show { display: block; }
+      .premium-active {
+        display: none; align-items: center; gap: 10px; margin-top: 16px;
+        font-weight: 700; color: var(--good); font-size: 16px;
+      }
+      .premium-active.show { display: flex; }
+      .premium-active .badge {
+        background: var(--good); color: #ffffff; border-radius: 999px;
+        padding: 3px 11px; font-size: 12px; letter-spacing: 0.05em; flex: none;
+      }
+
+      .stage {
+        margin-top: 14px; background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 26px 18px; display: flex; justify-content: center;
+        overflow: hidden;
+      }
+      .piece-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+
+      .toast {
+        position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 80px);
+        background: var(--ink); color: var(--bg); padding: 12px 20px; border-radius: 999px;
+        font-size: 14.5px; font-weight: 600; box-shadow: var(--shadow); opacity: 0;
+        transition: transform 0.25s ease, opacity 0.25s ease; pointer-events: none; z-index: 120;
+        max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .qa .a, .qa .chev, .toast { transition: none; }
+      }
+    </style>
+    <style id="piece-css">
+      /* ===== Printable kit pieces (also embedded into downloads) ===== */
+      .piece {
+        --pp-paper: #ffffff; --pp-ink: #22312b; --pp-accent: #1f7a6d; --pp-soft: #e7f2ef; --pp-line: #cfdeda;
+        background: var(--pp-paper); color: var(--pp-ink);
+        font-family: "Public Sans", system-ui, sans-serif;
+        border-radius: 6px; box-shadow: 0 14px 34px rgba(20, 16, 10, 0.22);
+        width: 100%; position: relative; overflow: hidden;
+      }
+      .piece .p-serif { font-family: "DM Serif Display", Georgia, serif; font-weight: 400; }
+      .piece-portrait { max-width: 430px; aspect-ratio: 1 / 1.3; }
+      .piece-card { max-width: 480px; aspect-ratio: 1.62 / 1; }
+      .piece-inner { padding: 30px 32px; height: 100%; display: flex; flex-direction: column; }
+      .piece .kicker {
+        font-size: 11px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase;
+        color: var(--pp-accent); margin: 0 0 10px;
+      }
+      .piece .rule { height: 3px; width: 54px; background: var(--pp-accent); border-radius: 2px; margin: 14px 0; }
+      .piece .foot {
+        margin-top: auto; padding-top: 14px; border-top: 1px solid var(--pp-soft);
+        font-size: 11.5px; color: var(--pp-ink); opacity: 0.62; display: flex; justify-content: space-between; gap: 10px;
+      }
+      /* Welcome book */
+      .p-welcome h3 { font-size: 40px; line-height: 1.05; margin: 0 0 6px; }
+      .p-welcome .place { font-size: 17px; opacity: 0.75; margin: 0; }
+      .p-welcome .note { font-size: 14.5px; line-height: 1.6; margin: 16px 0 0; }
+      .p-welcome .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-top: 20px; }
+      .p-welcome .fact b { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pp-accent); margin-bottom: 2px; }
+      .p-welcome .fact span { font-size: 14.5px; font-weight: 600; }
+      /* WiFi card */
+      .p-wifi .piece-inner { justify-content: center; text-align: center; align-items: center; }
+      .p-wifi .wifi-mark { font-size: 30px; color: var(--pp-accent); line-height: 1; }
+      .p-wifi h3 { font-size: 27px; margin: 6px 0 16px; }
+      .p-wifi .cred { background: var(--pp-soft); border-radius: 10px; padding: 12px 22px; margin-bottom: 9px; min-width: 78%; }
+      .p-wifi .cred b { display: block; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--pp-accent); margin-bottom: 2px; }
+      .p-wifi .cred span { font-size: 19px; font-weight: 700; letter-spacing: 0.02em; word-break: break-all; }
+      .p-wifi .small { font-size: 12.5px; opacity: 0.7; margin: 10px 0 0; }
+      /* Generic list pieces */
+      .p-list h3 { font-size: 30px; margin: 0 0 4px; }
+      .p-list .sub2 { font-size: 14px; opacity: 0.72; margin: 0; }
+      .p-list ul { list-style: none; margin: 18px 0 0; padding: 0; }
+      .p-list li { font-size: 15px; padding: 8px 0 8px 30px; position: relative; border-bottom: 1px dashed var(--pp-soft); line-height: 1.45; }
+      .p-list li:last-child { border-bottom: 0; }
+      .p-list li::before {
+        content: ""; position: absolute; left: 2px; top: 11px; width: 13px; height: 13px;
+        border: 2px solid var(--pp-accent); border-radius: 4px;
+      }
+      .p-rules li::before { content: "·"; border: 0; font-size: 30px; line-height: 0.4; color: var(--pp-accent); top: 12px; left: 6px; width: auto; height: auto; }
+      /* Review card */
+      .p-review .piece-inner { justify-content: center; text-align: center; align-items: center; }
+      .p-review .stars { color: var(--pp-accent); font-size: 24px; letter-spacing: 0.3em; margin-bottom: 8px; }
+      .p-review h3 { font-size: 27px; margin: 0 0 8px; }
+      .p-review p { font-size: 14.5px; line-height: 1.55; margin: 0; max-width: 340px; }
+      .p-review .host { margin-top: 14px; font-size: 13px; font-weight: 700; }
+      @media print {
+        .piece { box-shadow: none; page-break-after: always; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <span class="tag">For Airbnb &amp; Vrbo hosts</span>
+        <button type="button" class="btn btn-primary btn-sm" id="buy-btn">Unlock Premium — $9</button>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <!-- ============ TOOL ============ -->
+      <div class="tool-head">
+        <h1>One form. <em>The whole guest kit.</em></h1>
+        <p>Fill in your property details once — the welcome book, WiFi card, house rules sign, checkout checklist and review card all update live. Download any piece or the full kit, print-ready.</p>
+        <div class="chips" style="margin-top:16px">
+          <span class="chip"><b>5</b>&nbsp;kit pieces</span>
+          <span class="chip"><b>1</b>&nbsp;form fills all of them</span>
+          <span class="chip">Print-ready downloads</span>
+          <span class="chip">Works offline — nothing leaves your device</span>
+        </div>
+      </div>
+      <div class="tool-grid">
+            <!-- FORM -->
+            <form class="panel form-panel" id="kit-form" autocomplete="off">
+              <h3>Your property</h3>
+              <p class="sub">Every field flows into every piece, live.</p>
+
+              <div class="presets" aria-label="Sample properties">
+                <button type="button" class="preset-btn" data-preset="beach">Beach condo</button>
+                <button type="button" class="preset-btn" data-preset="cabin">Mountain cabin</button>
+                <button type="button" class="preset-btn" data-preset="city">City loft</button>
+              </div>
+
+              <fieldset>
+                <legend>The place</legend>
+                <div class="field">
+                  <label for="f-name">Property name</label>
+                  <input id="f-name" data-key="name" type="text" />
+                </div>
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-type">Type</label>
+                    <input id="f-type" data-key="type" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="f-city">City / area</label>
+                    <input id="f-city" data-key="city" type="text" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-address">Street address</label>
+                  <input id="f-address" data-key="address" type="text" />
+                </div>
+                <div class="field">
+                  <label for="f-note">Welcome note</label>
+                  <textarea id="f-note" data-key="note" rows="3"></textarea>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Arrival</legend>
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-checkin">Check-in from</label>
+                    <input id="f-checkin" data-key="checkin" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="f-checkout">Check-out by</label>
+                    <input id="f-checkout" data-key="checkout" type="text" />
+                  </div>
+                </div>
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-door">Door / lockbox code</label>
+                    <input id="f-door" data-key="door" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="f-parking">Parking</label>
+                    <input id="f-parking" data-key="parking" type="text" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>WiFi</legend>
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-wifi-name">Network name</label>
+                    <input id="f-wifi-name" data-key="wifiName" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="f-wifi-pass">Password</label>
+                    <input id="f-wifi-pass" data-key="wifiPass" type="text" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Host</legend>
+                <div class="row2">
+                  <div class="field">
+                    <label for="f-host">Host name</label>
+                    <input id="f-host" data-key="host" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="f-phone">Phone / WhatsApp</label>
+                    <input id="f-phone" data-key="phone" type="text" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>House rules</legend>
+                <div class="field">
+                  <textarea id="f-rules" data-key="rules" rows="5"></textarea>
+                  <p class="hint">One rule per line — each becomes a line on the sign.</p>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend>Before guests leave</legend>
+                <div class="field">
+                  <textarea id="f-tasks" data-key="tasks" rows="5"></textarea>
+                  <p class="hint">One task per line — printed as the checkout checklist.</p>
+                </div>
+              </fieldset>
+            </form>
+
+            <!-- PREVIEW -->
+            <div class="panel preview-panel">
+              <div class="preview-head">
+                <h3>Your kit</h3>
+                <span class="live-dot">● LIVE PREVIEW</span>
+              </div>
+
+              <div class="tabs" role="tablist" aria-label="Kit pieces" id="piece-tabs"></div>
+
+              <div class="themes" id="theme-row">
+                <span class="tlabel">Theme</span>
+              </div>
+              <p class="pro-note" id="pro-note">That theme is part of Premium — the preview shows it, downloads unlock with the full version.</p>
+
+              <div class="stage" id="stage"></div>
+
+              <div class="piece-actions">
+                <button type="button" class="btn btn-primary" id="dl-piece">Download this piece</button>
+                <button type="button" class="btn btn-ghost" id="copy-wifi">Copy WiFi details</button>
+                <button type="button" class="btn btn-dark" id="dl-kit">Download full kit</button>
+              </div>
+            </div>
+      </div>
+
+      <!-- ============ PREMIUM ============ -->
+      <div class="panel premium-panel" id="premium">
+        <div class="premium-head">
+          <h3>Premium</h3>
+          <span class="pro-tag">PRO</span>
+        </div>
+        <p class="premium-sub">Premium unlocks all 5 design themes and every download — single pieces and the full kit. One-time $9, yours forever — your premium key arrives with your Gumroad purchase. Bought it already? Enter your key below to activate it here.</p>
+        <div style="margin-top:14px">
+          <a class="btn btn-primary" href="https://sami4196.gumroad.com/l/xzbckr" target="_blank" rel="noopener">Buy Premium on Gumroad — $9</a>
+        </div>
+        <div id="key-form-wrap">
+          <div class="key-row">
+            <input id="key-input" type="text" placeholder="HK-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Premium key" />
+            <button type="button" class="btn btn-primary" id="unlock-btn">Unlock Premium</button>
+          </div>
+          <p class="key-error" id="key-error" role="alert"></p>
+          <p class="hint" style="margin-top:10px">Your key arrives with your Gumroad purchase. It is checked on this device only — no account, no connection needed.</p>
+        </div>
+        <div class="premium-active" id="premium-active"><span class="badge">PREMIUM</span><span>Premium is active — all 5 themes and all downloads are unlocked.</span></div>
+      </div>
+
+      <footer>Host Kit Builder — welcome book, WiFi card, house rules, checkout checklist &amp; review card from a single form. Premium ($9 one-time) unlocks all design themes for downloads.</footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var PRESETS = {
+          beach: {
+            name: "Seabreeze Condo 4B", type: "2-bed condo", city: "Miami Beach, FL",
+            address: "1420 Ocean Drive, Apt 4B", checkin: "3:00 PM", checkout: "11:00 AM",
+            door: "4821 #", parking: "Garage spot 12, level 2",
+            wifiName: "Seabreeze_4B", wifiPass: "sunnyday2026",
+            host: "Sarah", phone: "+1 305 555 0148",
+            note: "Welcome in! The beach towels are by the door, coffee is stocked for your first morning, and the balcony at sunset is the best seat in Miami. Make yourselves at home — and message me any time.",
+            rules: "Quiet hours after 10:00 PM\nNo smoking anywhere inside\nNo parties or events\nMax 4 guests, no extra overnight visitors\nBeach towels stay at the condo, please\nLock the balcony door when you head out",
+            tasks: "Start the dishwasher\nTake trash to the chute on this floor\nUsed towels in the bathtub\nTurn off AC and all lights\nLock the balcony door and front door\nLeave the parking fob on the kitchen counter"
+          },
+          cabin: {
+            name: "Pinewood Cabin", type: "3-bed cabin", city: "Aspen, CO",
+            address: "88 Elk Range Road", checkin: "4:00 PM", checkout: "10:00 AM",
+            door: "Lockbox: 7305", parking: "Driveway, 2 cars max",
+            wifiName: "PinewoodCabin", wifiPass: "mountainair88",
+            host: "Jake", phone: "+1 970 555 0119",
+            note: "Welcome to the pines. Firewood is stacked by the porch, the hot tub is heated and ready, and the kitchen is stocked with the basics. Slow down, breathe deep — the mountains handle the rest.",
+            rules: "Quiet hours after 9:30 PM — sound carries in the valley\nNo smoking inside; use the porch ashtray\nHot tub: shower first, cover back on after use\nNo shoes past the entry mat\nKeep food sealed — bears visit this valley\nFires only in the fireplace, screen closed",
+            tasks: "Strip beds and leave linens by the washer\nStart one load of towels if you can\nTrash in the bear-proof bin by the drive\nHot tub cover back on and latched\nThermostat down to 55°F\nAll windows closed, doors locked"
+          },
+          city: {
+            name: "The Loft on 5th", type: "1-bed loft", city: "New York, NY",
+            address: "211 Fifth Avenue, Loft 9", checkin: "2:00 PM", checkout: "11:00 AM",
+            door: "Smart lock: 9917", parking: "Garage on 24th St, $45/day",
+            wifiName: "LoftOn5th", wifiPass: "citylights211",
+            host: "Priya", phone: "+1 212 555 0173",
+            note: "Welcome to the neighborhood. The espresso machine is loaded, the guidebook on the shelf is full of my favorite spots within walking distance, and the roof deck is open until 10 PM. Enjoy the city!",
+            rules: "Quiet hours after 10:00 PM (building rule)\nNo smoking — building is smoke-free\nNo parties; max 2 overnight guests\nRoof deck closes at 10:00 PM\nTake care with the hardwood — no heels on the rug\nSort recycling: bins are under the sink",
+            tasks: "Dishes in the dishwasher, run it\nTrash and recycling to the chute room\nTowels in the hamper in the bathroom\nLights off, windows closed\nLeave both keys on the entry table\nText me when you've headed out — safe travels!"
+          }
+        };
+
+        var THEMES = [
+          { id: "coastal", name: "Coastal", pro: false, vars: { "--pp-paper": "#ffffff", "--pp-ink": "#22312b", "--pp-accent": "#1f7a6d", "--pp-soft": "#e3f0ec" }, sw: "#1f7a6d" },
+          { id: "alpine", name: "Alpine", pro: false, vars: { "--pp-paper": "#fdfbf6", "--pp-ink": "#2e2a20", "--pp-accent": "#96702c", "--pp-soft": "#efe7d6" }, sw: "#96702c" },
+          { id: "noir", name: "Noir", pro: true, vars: { "--pp-paper": "#1d1d1f", "--pp-ink": "#f0ead9", "--pp-accent": "#c9a35c", "--pp-soft": "#33332f" }, sw: "#1d1d1f" },
+          { id: "terracotta", name: "Terracotta", pro: true, vars: { "--pp-paper": "#fffaf5", "--pp-ink": "#3a231a", "--pp-accent": "#c14e24", "--pp-soft": "#f7e4d8" }, sw: "#c14e24" },
+          { id: "botanical", name: "Botanical", pro: true, vars: { "--pp-paper": "#fbfdf8", "--pp-ink": "#243520", "--pp-accent": "#4a7c3a", "--pp-soft": "#e6efe0" }, sw: "#4a7c3a" }
+        ];
+
+        var PIECES = [
+          { id: "welcome", label: "Welcome book", fmt: "A4 / Letter page", desc: "Property name, address, check-in times, parking and your welcome note on one elegant page — the first thing guests see." },
+          { id: "wifi", label: "WiFi card", fmt: "Tent card", desc: "Network and password in big, readable type for the coffee table. No more “what's the WiFi?” messages at midnight." },
+          { id: "rules", label: "House rules sign", fmt: "A4 / Letter sign", desc: "Quiet hours, smoking, guests and more — framed-sign format guests actually read, in your words." },
+          { id: "checkout", label: "Checkout checklist", fmt: "A4 / Letter page", desc: "The exact steps you want done before guests leave, as a tick-off list that protects your cleaning routine." },
+          { id: "review", label: "Review card", fmt: "Tent card", desc: "A warm thank-you that asks for the 5-star review at the moment guests feel best — checkout morning." }
+        ];
+
+        var state = {
+          data: Object.assign({}, PRESETS.beach),
+          piece: "welcome",
+          theme: THEMES[0],
+          premium: false
+        };
+
+        /* ---------- Premium key validation (offline, FNV-1a checksum) ---------- */
+        var KEY_SECRET = "HK-PREMIUM-9Q2X4M";
+        var KEY_ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        function fnv1a(str) {
+          var h = 0x811c9dc5;
+          for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 0x01000193) >>> 0;
+          }
+          return h >>> 0;
+        }
+        function keyChecksum(payload) {
+          var out = "";
+          for (var i = 0; i < 4; i++) {
+            out += KEY_ALPHA.charAt(fnv1a(KEY_SECRET + "|" + payload + "|" + i) % 32);
+          }
+          return out;
+        }
+        function validKey(raw) {
+          var clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+          if (clean.length !== 14 || clean.indexOf("HK") !== 0) return false;
+          var payload = clean.slice(2, 10);
+          for (var i = 0; i < payload.length; i++) {
+            if (KEY_ALPHA.indexOf(payload.charAt(i)) < 0) return false;
+          }
+          return clean.slice(10) === keyChecksum(payload);
+        }
+        function formatKey(raw) {
+          var clean = String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 14);
+          if (clean.length <= 2) return clean;
+          var rest = clean.slice(2), parts = [];
+          for (var i = 0; i < rest.length; i += 4) parts.push(rest.slice(i, i + 4));
+          return clean.slice(0, 2) + "-" + parts.join("-");
+        }
+
+        var stage = document.getElementById("stage");
+        var tabsEl = document.getElementById("piece-tabs");
+        var themeRow = document.getElementById("theme-row");
+        var proNote = document.getElementById("pro-note");
+        var toastEl = document.getElementById("toast");
+        var toastTimer = null;
+
+        function toast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+        }
+
+        function esc(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+        function lines(s) {
+          return String(s || "").split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        }
+        function v(key, fallback) {
+          var val = state.data[key];
+          return (val && String(val).trim()) ? val : fallback;
+        }
+
+        function footHTML() {
+          return '<div class="foot"><span>' + esc(v("name", "Your property")) + " · " + esc(v("city", "")) +
+            '</span><span>Made with Host Kit Builder</span></div>';
+        }
+
+        function pieceHTML(id) {
+          var d = state.data;
+          if (id === "welcome") {
+            return '<div class="piece piece-portrait p-welcome"><div class="piece-inner">' +
+              '<p class="kicker">Welcome to</p>' +
+              '<h3 class="p-serif">' + esc(v("name", "Your Property")) + "</h3>" +
+              '<p class="place">' + esc(v("type", "Vacation rental")) + " · " + esc(v("city", "Your city")) + "</p>" +
+              '<div class="rule"></div>' +
+              '<p class="note">' + esc(v("note", "Your welcome note appears here.")) + "</p>" +
+              '<div class="facts">' +
+              '<div class="fact"><b>Address</b><span>' + esc(v("address", "—")) + "</span></div>" +
+              '<div class="fact"><b>Door code</b><span>' + esc(v("door", "—")) + "</span></div>" +
+              '<div class="fact"><b>Check-in</b><span>from ' + esc(v("checkin", "—")) + "</span></div>" +
+              '<div class="fact"><b>Check-out</b><span>by ' + esc(v("checkout", "—")) + "</span></div>" +
+              '<div class="fact"><b>Parking</b><span>' + esc(v("parking", "—")) + "</span></div>" +
+              '<div class="fact"><b>Your host</b><span>' + esc(v("host", "—")) + " · " + esc(v("phone", "")) + "</span></div>" +
+              "</div>" + footHTML() + "</div></div>";
+          }
+          if (id === "wifi") {
+            return '<div class="piece piece-card p-wifi"><div class="piece-inner">' +
+              '<div class="wifi-mark">≋</div>' +
+              '<h3 class="p-serif">Get connected</h3>' +
+              '<div class="cred"><b>Network</b><span>' + esc(v("wifiName", "YourNetwork")) + "</span></div>" +
+              '<div class="cred"><b>Password</b><span>' + esc(v("wifiPass", "your-password")) + "</span></div>" +
+              '<p class="small">' + esc(v("name", "Your property")) + " · Streaming-ready, whole-home coverage</p>" +
+              "</div></div>";
+          }
+          if (id === "rules") {
+            var items = lines(d.rules).map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("");
+            return '<div class="piece piece-portrait p-list p-rules"><div class="piece-inner">' +
+              '<p class="kicker">Good to know</p>' +
+              '<h3 class="p-serif">House rules</h3>' +
+              '<p class="sub2">A few simple things that keep ' + esc(v("name", "the place")) + " lovely for everyone.</p>" +
+              "<ul>" + items + "</ul>" + footHTML() + "</div></div>";
+          }
+          if (id === "checkout") {
+            var tasks = lines(d.tasks).map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("");
+            return '<div class="piece piece-portrait p-list"><div class="piece-inner">' +
+              '<p class="kicker">Before you go</p>' +
+              '<h3 class="p-serif">Checking out</h3>' +
+              '<p class="sub2">Check-out is by ' + esc(v("checkout", "—")) + ". A few small things before you head out — thank you!</p>" +
+              "<ul>" + tasks + "</ul>" + footHTML() + "</div></div>";
+          }
+          /* review */
+          return '<div class="piece piece-card p-review"><div class="piece-inner">' +
+            '<div class="stars">★★★★★</div>' +
+            '<h3 class="p-serif">Thanks for staying!</h3>' +
+            "<p>If " + esc(v("name", "your stay")) + " earned five stars, a quick review helps other guests find us — and helps us keep hosting. It takes less than a minute.</p>" +
+            '<p class="host">— ' + esc(v("host", "Your host")) + ", your host · " + esc(v("phone", "")) + "</p>" +
+            "</div></div>";
+        }
+
+        function applyThemeVars(el) {
+          var vars = state.theme.vars;
+          Object.keys(vars).forEach(function (k) { el.style.setProperty(k, vars[k]); });
+        }
+        function themedPiece(id) {
+          var wrap = document.createElement("div");
+          wrap.innerHTML = pieceHTML(id);
+          var piece = wrap.firstElementChild;
+          applyThemeVars(piece);
+          return piece;
+        }
+
+        /* ---------- Editor render ---------- */
+        function render() {
+          stage.innerHTML = "";
+          stage.appendChild(themedPiece(state.piece));
+          proNote.classList.toggle("show", !!state.theme.pro && !state.premium);
+          Array.prototype.forEach.call(tabsEl.children, function (btn) {
+            btn.setAttribute("aria-selected", btn.getAttribute("data-piece") === state.piece ? "true" : "false");
+          });
+          Array.prototype.forEach.call(themeRow.querySelectorAll(".theme-btn"), function (btn) {
+            btn.setAttribute("aria-pressed", btn.getAttribute("data-theme") === state.theme.id ? "true" : "false");
+          });
+        }
+
+        PIECES.forEach(function (p) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tab";
+          btn.textContent = p.label;
+          btn.setAttribute("role", "tab");
+          btn.setAttribute("data-piece", p.id);
+          btn.addEventListener("click", function () { state.piece = p.id; render(); });
+          tabsEl.appendChild(btn);
+        });
+
+        THEMES.forEach(function (t) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "theme-btn";
+          btn.setAttribute("data-theme", t.id);
+          btn.innerHTML = '<span class="sw" style="background:' + t.sw + '"></span>' + esc(t.name) +
+            (t.pro ? ' <span class="pro-tag">PRO</span>' : "");
+          btn.addEventListener("click", function () { state.theme = t; render(); });
+          themeRow.appendChild(btn);
+        });
+
+        /* ---------- Form wiring ---------- */
+        var form = document.getElementById("kit-form");
+        function fillForm() {
+          Array.prototype.forEach.call(form.querySelectorAll("[data-key]"), function (input) {
+            input.value = state.data[input.getAttribute("data-key")] || "";
+          });
+        }
+        form.addEventListener("input", function (e) {
+          var key = e.target.getAttribute("data-key");
+          if (key) { state.data[key] = e.target.value; render(); }
+        });
+        form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+        Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (btn) {
+          btn.addEventListener("click", function () {
+            state.data = Object.assign({}, PRESETS[btn.getAttribute("data-preset")]);
+            fillForm();
+            render();
+            toast("Sample property loaded — every piece updated");
+          });
+        });
+
+        /* ---------- Downloads: standalone print-ready HTML files ---------- */
+        function pieceCSS() {
+          return document.getElementById("piece-css").textContent;
+        }
+        function downloadFile(filename, html) {
+          var blob = new Blob([html], { type: "text/html" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url; a.download = filename;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        }
+        function wrapPieces(ids, title) {
+          var vars = state.theme.vars;
+          var varStr = Object.keys(vars).map(function (k) { return k + ":" + vars[k]; }).join(";");
+          var body = ids.map(function (id) {
+            return '<div style="' + varStr + '">' + pieceHTML(id) + "</div>";
+          }).join("\n");
+          return "<!doctype html><html><head><meta charset='utf-8'><title>" + esc(title) +
+            "</title><style>body{margin:0;background:#e9e6e0;font-family:'Public Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px}" +
+            pieceCSS() + ".piece{margin:0 auto}</style></head><body>" + body + "</body></html>";
+        }
+
+        document.getElementById("dl-piece").addEventListener("click", function () {
+          if (state.theme.pro && !state.premium) { toast("PRO theme — downloads unlock with Premium ($9 one-time)"); return; }
+          var label = PIECES.filter(function (p) { return p.id === state.piece; })[0].label;
+          downloadFile("host-kit-" + state.piece + ".html", wrapPieces([state.piece], label + " — " + v("name", "Host Kit")));
+          toast(label + " downloaded — open it and print");
+        });
+        document.getElementById("dl-kit").addEventListener("click", function () {
+          if (state.theme.pro && !state.premium) { toast("PRO theme — downloads unlock with Premium ($9 one-time)"); return; }
+          downloadFile("host-kit-full.html", wrapPieces(PIECES.map(function (p) { return p.id; }), "Guest Kit — " + v("name", "Host Kit")));
+          toast("Full kit downloaded — all 5 pieces, print-ready");
+        });
+        document.getElementById("copy-wifi").addEventListener("click", function () {
+          var text = "WiFi at " + v("name", "our place") + "\nNetwork: " + v("wifiName", "") + "\nPassword: " + v("wifiPass", "");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+              function () { toast("WiFi details copied — paste them anywhere"); },
+              function () { toast("Copy blocked here — the WiFi card has it all"); }
+            );
+          } else { toast("Copy isn't available here — the WiFi card has it all"); }
+        });
+        /* ---------- Premium unlock wiring ---------- */
+        var GUMROAD_URL = "https://sami4196.gumroad.com/l/xzbckr";
+        var buyBtn = document.getElementById("buy-btn");
+        var keyInput = document.getElementById("key-input");
+        var keyError = document.getElementById("key-error");
+
+        buyBtn.addEventListener("click", function () {
+          if (state.premium) { toast("Premium is active — all themes and downloads are unlocked"); return; }
+          window.open(GUMROAD_URL, "_blank", "noopener");
+        });
+
+        keyInput.addEventListener("input", function () {
+          var formatted = formatKey(keyInput.value);
+          if (formatted !== keyInput.value) keyInput.value = formatted;
+          keyError.classList.remove("show");
+        });
+        keyInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") { e.preventDefault(); tryUnlock(); }
+        });
+        document.getElementById("unlock-btn").addEventListener("click", tryUnlock);
+
+        function tryUnlock() {
+          if (validKey(keyInput.value)) {
+            state.premium = true;
+            keyError.classList.remove("show");
+            document.getElementById("key-form-wrap").style.display = "none";
+            document.getElementById("premium-active").classList.add("show");
+            buyBtn.textContent = "Premium active ✓";
+            render();
+            toast("Premium unlocked — all 5 themes and all downloads are yours");
+          } else {
+            keyError.textContent = "That key isn't valid — check it and try again. Keys look like HK-XXXX-XXXX-XXXX.";
+            keyError.classList.add("show");
+            keyInput.focus();
+          }
+        }
+
+        fillForm();
+        render();
+      })();
+    </script>
+  </body>
+</html>
