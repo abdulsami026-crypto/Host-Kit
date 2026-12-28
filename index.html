@@ -485,10 +485,8 @@ dialog::backdrop{background:#14253ca0}footer{display:flex;justify-content:space-
           setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         }
         function wrapPieces(ids, title) {
-          var vars = state.theme.vars;
-          var varStr = Object.keys(vars).map(function (k) { return k + ":" + vars[k]; }).join(";");
           var body = ids.map(function (id) {
-            return '<div style="' + varStr + '">' + pieceHTML(id) + "</div>";
+            return "<div>" + themedPiece(id).outerHTML + "</div>";
           }).join("\n");
           return "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>" + esc(title) +
             "</title><style>body{margin:0;background:#e9e6e0;font-family:'Public Sans',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px}" +
