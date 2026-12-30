@@ -124,7 +124,7 @@ dialog::backdrop{background:#14253ca0}footer{display:flex;justify-content:space-
           <div class="sample-doc sample-wifi"><span class="sample-kick">Guest network</span><strong>Stay connected.</strong><span class="wifi-detail">NETWORK <b>HarborGuest</b></span><span class="wifi-detail">PASSWORD <b>••••••••</b></span></div>
         </div></div>
       </section>
-      <div class="workspace-head" id="workspace" tabindex="-1"><div><h2>Guest kit workspace</h2><p>Customize your property, choose a design, download your documents.</p></div><span class="private">✓ Your property details stay on this device</span></div>
+      <div class="workspace-head" id="workspace" tabindex="-1"><div><h2 id="checkout">Guest kit workspace</h2><p>Customize your property, choose a design, download your documents.</p></div><span class="private">✓ Your property details stay on this device</span></div>
       <div class="mobile-switch" aria-label="Workspace view"><button type="button" data-view="editor" aria-pressed="false">Edit property</button><button type="button" data-view="preview" aria-pressed="true">Preview &amp; export</button></div>
       <div class="tool-grid" data-mobile-view="preview">
             <!-- FORM -->
@@ -247,7 +247,7 @@ dialog::backdrop{background:#14253ca0}footer{display:flex;justify-content:space-
               </div>
             </div>
       </div>
-      <footer><span>Host Kit · Designed for independent hosts</span><a href="https://pixelforgestudio.space/" target="_blank" rel="noopener">A PixelForge Studio creation ↗</a><button type="button" class="text-btn" id="about-studio">About Host Kit</button><button type="button" class="text-btn" id="analytics-settings">Analytics preferences</button><a href="https://pixelforgestudio.space/privacy/" target="_blank" rel="noopener">Privacy</a></footer>
+      <footer><span>Host Kit · Designed for independent hosts</span><a href="checkout-checklist/">Printable checkout checklist guide</a><a href="https://pixelforgestudio.space/" target="_blank" rel="noopener">A PixelForge Studio creation ↗</a><button type="button" class="text-btn" id="about-studio">About Host Kit</button><button type="button" class="text-btn" id="analytics-settings">Analytics preferences</button><a href="https://pixelforgestudio.space/privacy/" target="_blank" rel="noopener">Privacy</a></footer>
       <dialog id="studio-credit" aria-labelledby="credit-title" style="max-width:min(420px,calc(100vw - 32px));border:1px solid #e1e5ed;border-radius:15px;padding:24px;color:#101828"><h2 id="credit-title" style="margin:0 0 8px">Host Kit</h2><p>Designed for independent vacation rental hosts by PixelForge Studio.</p><p><a href="https://pixelforgestudio.space/" target="_blank" rel="noopener">Explore PixelForge Studio ↗</a></p><form method="dialog"><button class="btn btn-primary">Close</button></form></dialog>
     </main>
 
@@ -312,7 +312,7 @@ dialog::backdrop{background:#14253ca0}footer{display:flex;justify-content:space-
 
         var state = {
           data: Object.assign({}, PRESETS.beach),
-          piece: "welcome",
+          piece: location.hash === "#checkout" ? "checkout" : "welcome",
           theme: THEMES[0]
         };
 
